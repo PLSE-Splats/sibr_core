@@ -10,10 +10,8 @@
 set(SIBR_PROJECT "gaussian")
 project(sibr_${SIBR_PROJECT} LANGUAGES CXX)
 
-sibr_gitlibrary(TARGET CudaRasterizer
-    GIT_REPOSITORY 	"https://github.com/graphdeco-inria/diff-gaussian-rasterization.git"
-    GIT_TAG			"255c532d5fd0c3d83afec0e8e49574b65ae381bd"
-)
+set(CUDA_RASTERIZER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../submodules/diff-gaussian-rasterization")
+add_subdirectory(${CUDA_RASTERIZER_DIR} ${CMAKE_BINARY_DIR}/CudaRasterizer)
 
 find_package(CUDAToolkit REQUIRED)
 

@@ -523,11 +523,10 @@ void sibr::GaussianView::onRenderIBR(sibr::IRenderTarget & dst, const sibr::Came
 			tan_fovy,
 			false,
 			image_cuda,
+      nullptr,
 			_antialiasing,
 			nullptr,
-			rects,
-			boxmin,
-			boxmax
+			rects
 		);
 
 		if (!_interop_failed)
