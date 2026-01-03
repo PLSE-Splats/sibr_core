@@ -15,6 +15,8 @@
 #include <boost/asio.hpp>
 #include <rasterizer.h>
 #include <imgui_internal.h>
+#include <random>
+#include <algorithm>
 
 // Define the types and sizes that make up the contents of each Gaussian 
 // in the trained model.
@@ -113,10 +115,8 @@ int loadPly(const char* filename,
 	rot.resize(count);
 	opacities.resize(count);
 
-	// Gaussians are done training, they won't move anymore. Arrange
-	// them according to 3D Morton order. This means better cache
-	// behavior for reading Gaussians that end up in the same tile 
-	// (close in 3D --> close in 2D).
+	// Apply uniform random shuffling for custom diff rasterizer
+	// (seeded for reproducibility)
 	minn = sibr::Vector3f(FLT_MAX, FLT_MAX, FLT_MAX);
 	maxx = -minn;
 	for (int i = 0; i < count; i++)
@@ -127,24 +127,13 @@ int loadPly(const char* filename,
 	std::vector<std::pair<uint64_t, int>> mapp(count);
 	for (int i = 0; i < count; i++)
 	{
-		sibr::Vector3f rel = (points[i].pos - minn).array() / (maxx - minn).array();
-		sibr::Vector3f scaled = ((float((1 << 21) - 1)) * rel);
-		sibr::Vector3i xyz = scaled.cast<int>();
-
-		uint64_t code = 0;
-		for (int i = 0; i < 21; i++) {
-			code |= ((uint64_t(xyz.x() & (1 << i))) << (2 * i + 0));
-			code |= ((uint64_t(xyz.y() & (1 << i))) << (2 * i + 1));
-			code |= ((uint64_t(xyz.z() & (1 << i))) << (2 * i + 2));
-		}
-
-		mapp[i].first = code;
+		mapp[i].first = i;
 		mapp[i].second = i;
 	}
-	auto sorter = [](const std::pair < uint64_t, int>& a, const std::pair < uint64_t, int>& b) {
-		return a.first < b.first;
-	};
-	std::sort(mapp.begin(), mapp.end(), sorter);
+
+	// Seeded random shuffle (reproducible with seed 12345)
+	std::mt19937 g(12345);
+	std::shuffle(mapp.begin(), mapp.end(), g);
 
 	// Move data from AoS to SoA
 	int SH_N = (D + 1) * (D + 1);
