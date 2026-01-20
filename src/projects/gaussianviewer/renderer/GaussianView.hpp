@@ -106,9 +106,9 @@ namespace sibr {
 		GLuint imageBuffer;
 		cudaGraphicsResource_t imageBufferCuda;
 
-		size_t allocdGeom = 0, allocdBinning = 0, allocdImg = 0;
-		void* geomPtr = nullptr, * binningPtr = nullptr, * imgPtr = nullptr;
-		std::function<char* (size_t N)> geomBufferFunc, binningBufferFunc, imgBufferFunc;
+		size_t allocdGeom = 0, allocdCluster = 0, allocdBinning = 0, allocdImg = 0;
+		void* geomPtr = nullptr, * clusterPtr = nullptr, * binningPtr = nullptr, * imgPtr = nullptr;
+		std::function<char* (size_t N)> geomBufferFunc, clusterBufferFunc, binningBufferFunc, imgBufferFunc;
 
 		float* view_cuda;
 		float* proj_cuda;

@@ -426,6 +426,7 @@ sibr::GaussianView::GaussianView(const sibr::BasicIBRScene::Ptr & ibrScene, uint
 	}
 
 	geomBufferFunc = resizeFunctional(&geomPtr, allocdGeom);
+        clusterBufferFunc = resizeFunctional(&clusterPtr, allocdCluster);
 	binningBufferFunc = resizeFunctional(&binningPtr, allocdBinning);
 	imgBufferFunc = resizeFunctional(&imgPtr, allocdImg);
 }
@@ -492,6 +493,7 @@ void sibr::GaussianView::onRenderIBR(sibr::IRenderTarget & dst, const sibr::Came
 		float* boxmax = _cropping ? (float*)&_boxmax : nullptr;
 		CudaRasterizer::Rasterizer::forward(
 			geomBufferFunc,
+                        clusterBufferFunc,
 			binningBufferFunc,
 			imgBufferFunc,
 			count, _sh_degree, 16,
@@ -649,6 +651,8 @@ sibr::GaussianView::~GaussianView()
 
 	if (geomPtr)
 		cudaFree(geomPtr);
+        if (clusterPtr)
+                cudaFree(clusterPtr);
 	if (binningPtr)
 		cudaFree(binningPtr);
 	if (imgPtr)
